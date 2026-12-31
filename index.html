@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sakuin — Studi Kasus UI/UX | khaldera.</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            /* ── Midnight Indigo & Vanilla Cream palette ── */
+            canvas:   '#EEEBDA',   /* Vanilla Cream — background utama */
+            surface:  '#F7F5E8',   /* Soft Cream — card / surface */
+            navy:     '#282B4A',   /* Midnight Indigo — teks utama & hero */
+            muted:    '#4F5375',   /* Midnight Indigo soft — caption / meta */
+            hairline: '#D8D4BE',   /* Warm Hairline — border */
+            /* Alias aksen (dipakai di kelas lama cobalt / cobalt-light) */
+            cobalt:        '#282B4A',
+            'cobalt-light':'#ECEAF3',
+            'cobalt-soft': '#8B8FAD',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tabular numbers untuk kerapian angka nominal Rp */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Transisi halus saat berganti layar mockup */
+    .screen-pane {
+      display: none;
+      animation: fadeSlide 0.25s ease-out;
+    }
+    .screen-pane.active {
+      display: flex;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0);   }
+    }
+    /* Scrollbar tipis untuk navigasi tab di mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-canvas text-navy font-sans antialiased selection:bg-navy selection:text-canvas">
+
+  <!-- Toast Notification untuk Copy Hex -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 rounded-full bg-navy px-4 py-2.5 text-xs font-semibold text-canvas border border-muted"
+    role="status"
+    aria-live="polite"
+  >
+    <svg class="w-4 h-4 text-cobalt-soft" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">Kode warna disalin!</span>
+  </div>
+
+  <!-- 1. Top Navbar Minimal -->
+  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b border-hairline">
+    <nav class="max-w-[960px] mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="#top" class="text-lg font-extrabold tracking-tight text-navy">
+        khaldera<span class="text-muted">.</span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a
+          href="#top"
+          class="hidden sm:inline-flex px-3 py-1.5 text-xs sm:text-sm font-medium text-muted hover:text-navy rounded-lg border border-transparent hover:border-hairline transition"
+        >
+          ← Kembali
+        </a>
+        <a
+          href="https://www.figma.com/design/vtraX6L8HNGeEiy9KTy8IL/Sakuin-%E2%80%94-Mobile-Finance-App?node-id=0-1&t=U7k9PIlGXUTG8um0-1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-navy text-canvas rounded-lg hover:opacity-85 transition flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"/>
+            <path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"/>
+            <path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"/>
+            <path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"/>
+            <path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"/>
+          </svg>
+          Buka di Figma →
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="max-w-[960px] mx-auto px-5 py-12 md:py-16 space-y-16 md:space-y-20">
+
+    <!-- 2. Header Proyek -->
+    <section class="space-y-6 border-b border-hairline pb-12">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cobalt-light border border-hairline text-navy text-[11px] font-bold uppercase tracking-widest">
+        UI/UX Case Study &bull; Desember 2026
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.12] text-navy">
+        Sakuin — Manajemen Keuangan &amp; Sinking Fund Mahasiswa
+      </h1>
+
+      <p class="text-base md:text-lg text-muted max-w-2xl leading-relaxed">
+        Konsep aplikasi pencatat keuangan personal yang meminimalkan input manual bagi mahasiswa pengguna QRIS dan mempermudah menabung per target secara visual.
+      </p>
+
+      <!-- Prominent Direct Figma CTA -->
+      <div class="pt-1 flex flex-wrap items-center gap-3">
+        <a
+          href="https://www.figma.com/design/vtraX6L8HNGeEiy9KTy8IL/Sakuin-%E2%80%94-Mobile-Finance-App?node-id=0-1&t=U7k9PIlGXUTG8um0-1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold bg-navy text-canvas rounded-xl hover:opacity-85 transition"
+        >
+          Lihat Desain Asli di Figma →
+        </a>
+        <a
+          href="#galeri-layar"
+          class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-surface text-navy border border-hairline rounded-xl hover:border-navy transition"
+        >
+          Jelajahi 5 Layar
+        </a>
+      </div>
+
+      <!-- 3 Kolom Metadata -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+        <div class="bg-surface border border-hairline rounded-xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Peran</p>
+          <p class="text-sm font-semibold text-navy">UI/UX Designer</p>
+        </div>
+        <div class="bg-surface border border-hairline rounded-xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Tools</p>
+          <p class="text-sm font-semibold text-navy">Figma &amp; Google Stitch</p>
+        </div>
+        <div class="bg-surface border border-hairline rounded-xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Fokus</p>
+          <p class="text-sm font-semibold text-navy">Product Thinking &amp; Neo-Fintech</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Section Latar Belakang & Masalah -->
+    <section class="space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-muted">01 &mdash; Konteks</p>
+        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-navy">Latar Belakang &amp; Masalah</h2>
+      </div>
+
+      <p class="text-sm md:text-base text-muted max-w-3xl leading-relaxed">
+        Sebagai mahasiswa yang hampir setiap hari bertransaksi menggunakan <strong class="text-navy">QRIS dan e-wallet</strong>, pengeluaran kecil seperti makan siang, kopi, hingga parkir sering kali tidak terasa. Sebagian besar aplikasi pencatat keuangan yang ada terasa kaku seperti laporan akuntansi dan menuntut input manual yang panjang—sehingga banyak pengguna berhenti mencatat setelah minggu pertama. Akibatnya, uang bulanan habis tanpa terasa dan target tabungan spesifik (seperti <em>upgrade</em> HP atau dana darurat) sulit tercapai.
+      </p>
+
+      <!-- Callout How Might We -->
+      <div class="bg-navy text-canvas rounded-2xl p-6 md:p-8 border border-navy">
+        <p class="text-[11px] font-bold uppercase tracking-[0.15em] text-cobalt-soft mb-2.5">
+          How Might We
+        </p>
+        <p class="text-lg md:text-xl font-semibold leading-snug tracking-tight">
+          &ldquo;Bagaimana cara membantu mahasiswa mengetahui batas aman jajan harian dan konsisten menabung per target tanpa merasa ribet mencatat transaksi?&rdquo;
+        </p>
+      </div>
+
+      <!-- Mini User Persona & Pain Points -->
+      <div class="bg-surface border border-hairline rounded-xl p-6 space-y-4">
+        <!-- Persona Header -->
+        <div class="flex flex-wrap items-start gap-4 pb-4 border-b border-hairline">
+          <div class="w-10 h-10 rounded-full bg-cobalt-light border border-hairline flex items-center justify-center text-navy font-extrabold text-base shrink-0">
+            D
+          </div>
+          <div>
+            <p class="text-sm font-extrabold text-navy leading-tight">Dina, 19 tahun &mdash; Mahasiswa Pengguna QRIS</p>
+            <p class="text-xs text-muted mt-0.5">Semester awal &bull; Mengelola uang saku bulanan &amp; dana beasiswa &bull; ~80% transaksi harian via QRIS / e-wallet</p>
+          </div>
+          <span class="ml-auto text-[10px] font-bold uppercase tracking-widest text-navy bg-cobalt-light border border-hairline px-2.5 py-1 rounded-full">User Persona</span>
+        </div>
+
+        <!-- 2 Kolom Goals & Pain Points -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Goals -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <p class="text-xs font-bold uppercase tracking-wider text-navy">Goals</p>
+            </div>
+            <ul class="space-y-2.5">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy shrink-0"></span>
+                <span class="text-sm text-muted leading-relaxed">Tahu batas aman jajan hari ini secara instan tanpa hitung manual.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy shrink-0"></span>
+                <span class="text-sm text-muted leading-relaxed">Memisahkan tabungan per tujuan (upgrade HP, dana darurat) dari uang makan.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy shrink-0"></span>
+                <span class="text-sm text-muted leading-relaxed">Konsisten mencatat pengeluaran tanpa terasa seperti laporan akuntansi.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Pain Points -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-orange-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              </svg>
+              <p class="text-xs font-bold uppercase tracking-wider text-orange-500">Pain Points</p>
+            </div>
+            <ul class="space-y-2.5">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0"></span>
+                <span class="text-sm text-muted leading-relaxed"><strong class="text-navy">Invisible Spending</strong> akibat transaksi kecil QRIS yang tidak terasa sampai saldo menipis.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0"></span>
+                <span class="text-sm text-muted leading-relaxed"><strong class="text-navy">Fatigue Minggu Pertama</strong> karena form input aplikasi keuangan terlalu panjang.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0"></span>
+                <span class="text-sm text-muted leading-relaxed"><strong class="text-navy">Tabungan Tidak Terukur</strong> karena target jutaan terasa berat tanpa simulasi harian.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Section 3 Keputusan Produk -->
+    <section class="space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-muted">02 &mdash; Pendekatan</p>
+        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-navy">3 Keputusan Produk Utama</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <article class="bg-surface border border-hairline rounded-2xl p-6 space-y-3">
+          <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-navy text-canvas font-bold text-sm">
+            1
+          </div>
+          <h3 class="text-base font-bold text-navy">Daily Safe Budget</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Begitu aplikasi dibuka, pengguna langsung melihat satu angka besar <em>&ldquo;Aman dipakai hari ini&rdquo;</em> lengkap dengan sisa hari menuju akhir bulan—bukan grafik rumit yang membingungkan.
+          </p>
+          <div class="pt-3" style="border-top: 1px dashed #D8D4BE;">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5">Mengapa keputusan ini?</p>
+            <p class="text-xs text-muted leading-relaxed">Mengapa tidak grafik <em>pie chart</em> di Beranda? Grafik kategori memang kaya data, tapi memaksa pengguna berpikir dua kali (<em>cognitive load</em> tinggi) hanya untuk menjawab: <strong class="text-navy">&ldquo;Hari ini aman jajan berapa?&rdquo;</strong></p>
+          </div>
+        </article>
+
+        <article class="bg-surface border border-hairline rounded-2xl p-6 space-y-3">
+          <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-navy text-canvas font-bold text-sm">
+            2
+          </div>
+          <h3 class="text-base font-bold text-navy">Quick Log 2–3 Detik</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Tombol <span class="font-semibold text-navy">+ Catat Cepat</span> dan pintasan <span class="font-semibold text-navy">Scan Struk</span> diletakkan dalam jangkauan ibu jari dengan <em>bottom sheet</em> ringkas agar pencatatan QRIS terasa instan.
+          </p>
+          <div class="pt-3" style="border-top: 1px dashed #D8D4BE;">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5">Mengapa keputusan ini?</p>
+            <p class="text-xs text-muted leading-relaxed">Mengapa <em>bottom sheet</em>, bukan halaman baru? Menjaga konteks sisa budget harian tetap terlihat di latar belakang sekaligus memastikan tombol selalu berada dalam jangkauan ibu jari (<em>thumb zone</em>).</p>
+          </div>
+        </article>
+
+        <article class="bg-surface border border-hairline rounded-2xl p-6 space-y-3">
+          <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-navy text-canvas font-bold text-sm">
+            3
+          </div>
+          <h3 class="text-base font-bold text-navy">Goal-Based Pockets</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Tabungan dipisah per tujuan (<em>Sinking Fund</em>) lengkap dengan <em>progress bar</em> dan simulasi nominal harian agar target besar terasa realistis dan memotivasi.
+          </p>
+          <div class="pt-3" style="border-top: 1px dashed #D8D4BE;">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5">Mengapa keputusan ini?</p>
+            <p class="text-xs text-muted leading-relaxed">Mengapa simulasi harian, bukan total sisa? Angka <strong class="text-navy">&ldquo;kurang Rp 2.300.000&rdquo;</strong> terasa berat dan memicu penundaan. Memecahnya ke nominal harian membuat target terasa realistis.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Section Visual Direction & Design System -->
+    <section class="space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-muted">03 &mdash; Fondasi Visual</p>
+        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-navy">Visual Direction &amp; Design System</h2>
+        <p class="text-sm md:text-base text-muted max-w-2xl leading-relaxed">
+          Mengusung gaya <strong class="text-navy">Midnight Indigo &amp; Vanilla Cream</strong>: tampilan <em>flat</em> tanpa <em>drop shadow</em>, garis pembatas tipis <code class="text-xs bg-surface border border-hairline px-1.5 py-0.5 rounded">1px solid #D8D4BE</code>, tanpa lingkaran pastel di belakang ikon, serta kontras tipografi yang tegas. Klik swatch warna di bawah untuk menyalin kode hex.
+        </p>
+      </div>
+
+      <!-- Swatch Palet Warna Interaktif -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <!-- Swatch 1: Vanilla Cream -->
+        <button
+          type="button"
+          onclick="copyHex('#EEEBDA')"
+          class="group text-left bg-surface border border-hairline rounded-xl p-3 hover:border-navy transition cursor-pointer"
+        >
+          <div class="h-16 w-full rounded-lg border border-hairline mb-3" style="background-color: #EEEBDA;"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-navy">Vanilla Cream</p>
+              <p class="text-xs text-muted tabular-nums">#EEEBDA</p>
+            </div>
+            <span class="text-[10px] font-semibold text-navy opacity-0 group-hover:opacity-100 transition">Salin</span>
+          </div>
+        </button>
+
+        <!-- Swatch 2: Soft Cream -->
+        <button
+          type="button"
+          onclick="copyHex('#F7F5E8')"
+          class="group text-left bg-surface border border-hairline rounded-xl p-3 hover:border-navy transition cursor-pointer"
+        >
+          <div class="h-16 w-full rounded-lg border border-hairline mb-3" style="background-color: #F7F5E8;"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-navy">Soft Cream</p>
+              <p class="text-xs text-muted tabular-nums">#F7F5E8</p>
+            </div>
+            <span class="text-[10px] font-semibold text-navy opacity-0 group-hover:opacity-100 transition">Salin</span>
+          </div>
+        </button>
+
+        <!-- Swatch 3: Midnight Indigo -->
+        <button
+          type="button"
+          onclick="copyHex('#282B4A')"
+          class="group text-left bg-surface border border-hairline rounded-xl p-3 hover:border-navy transition cursor-pointer"
+        >
+          <div class="h-16 w-full rounded-lg mb-3" style="background-color: #282B4A;"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-navy">Midnight Indigo</p>
+              <p class="text-xs text-muted tabular-nums">#282B4A</p>
+            </div>
+            <span class="text-[10px] font-semibold text-navy opacity-0 group-hover:opacity-100 transition">Salin</span>
+          </div>
+        </button>
+
+        <!-- Swatch 4: Warm Hairline -->
+        <button
+          type="button"
+          onclick="copyHex('#D8D4BE')"
+          class="group text-left bg-surface border border-hairline rounded-xl p-3 hover:border-navy transition cursor-pointer"
+        >
+          <div class="h-16 w-full rounded-lg border border-hairline mb-3" style="background-color: #D8D4BE;"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-navy">Warm Hairline</p>
+              <p class="text-xs text-muted tabular-nums">#D8D4BE</p>
+            </div>
+            <span class="text-[10px] font-semibold text-navy opacity-0 group-hover:opacity-100 transition">Salin</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Contoh Tipografi Plus Jakarta Sans -->
+      <div class="bg-surface border border-hairline rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
+          <span class="text-xs font-bold uppercase tracking-wider text-muted">Tipografi Utama</span>
+          <span class="text-xs font-semibold text-navy">Plus Jakarta Sans &bull; Tabular Figures</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+          <div>
+            <p class="text-[11px] font-semibold text-muted mb-1">Display Nominal / Bold 700–800 (-3% tracking)</p>
+            <p class="text-4xl font-extrabold tracking-[-0.03em] tabular-nums text-navy">Rp 35.000</p>
+          </div>
+          <div class="space-y-2">
+            <p class="text-base font-bold text-navy">Heading / SemiBold &mdash; Kantong Target</p>
+            <p class="text-sm text-muted leading-relaxed">
+              Body / Regular 14px &mdash; Angka memakai properti <code class="text-xs bg-canvas px-1 py-0.5 rounded">tabular-nums</code> agar lebar digit sejajar rapi pada daftar transaksi.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Section Galeri & Pratinjau 5 Layar Utama -->
+    <section id="galeri-layar" class="space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-muted">04 &mdash; Eksplorasi UI</p>
+        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-navy">Galeri &amp; Pratinjau 5 Layar Utama</h2>
+        <p class="text-sm md:text-base text-muted">
+          Pilih tab di bawah untuk meninjau struktur antarmuka mobile Sakuin beserta keputusan UX di balik setiap layar.
+        </p>
+      </div>
+
+      <!-- User Flow: Alur Catat 3 Detik -->
+      <div class="space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-navy">User Flow &mdash; Alur Catat 3 Detik</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <!-- Step 01 -->
+          <div class="bg-surface border border-hairline rounded-xl p-4 space-y-2 relative">
+            <span class="text-[10px] font-extrabold tracking-widest text-muted">01</span>
+            <h4 class="text-sm font-bold text-navy leading-tight">Buka Sakuin</h4>
+            <p class="text-xs text-muted leading-relaxed">Langsung lihat sisa budget aman hari ini di <em>hero block</em>.</p>
+            <div class="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 w-7 h-7 items-center justify-center bg-canvas border border-hairline rounded-full text-navy text-xs font-bold z-10">→</div>
+          </div>
+          <!-- Step 02 -->
+          <div class="bg-surface border border-hairline rounded-xl p-4 space-y-2 relative">
+            <span class="text-[10px] font-extrabold tracking-widest text-muted">02</span>
+            <h4 class="text-sm font-bold text-navy leading-tight">Tap + Catat Cepat</h4>
+            <p class="text-xs text-muted leading-relaxed">Terjangkau langsung oleh ibu jari di navigasi bawah.</p>
+            <div class="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 w-7 h-7 items-center justify-center bg-canvas border border-hairline rounded-full text-navy text-xs font-bold z-10">→</div>
+          </div>
+          <!-- Step 03 -->
+          <div class="bg-surface border border-hairline rounded-xl p-4 space-y-2 relative">
+            <span class="text-[10px] font-extrabold tracking-widest text-muted">03</span>
+            <h4 class="text-sm font-bold text-navy leading-tight">Isi Nominal &amp; Kategori</h4>
+            <p class="text-xs text-muted leading-relaxed"><em>Bottom sheet</em> ringkas tanpa kolom deskripsi wajib.</p>
+            <div class="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 w-7 h-7 items-center justify-center bg-canvas border border-hairline rounded-full text-navy text-xs font-bold z-10">→</div>
+          </div>
+          <!-- Step 04 -->
+          <div class="bg-cobalt-light border border-hairline rounded-xl p-4 space-y-2">
+            <span class="text-[10px] font-extrabold tracking-widest text-navy">04</span>
+            <h4 class="text-sm font-bold text-navy leading-tight">Simpan Transaksi</h4>
+            <p class="text-xs text-muted leading-relaxed">Selesai kurang dari 5 detik; budget langsung terpotong.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Switcher 5 Layar -->
+      <div
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+        role="tablist"
+        aria-label="Pilih layar Sakuin"
+      >
+        <button
+          type="button"
+          onclick="switchScreen(0)"
+          class="screen-tab whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer bg-navy text-canvas border-navy"
+          role="tab"
+          aria-selected="true"
+        >
+          1. Beranda
+        </button>
+        <button
+          type="button"
+          onclick="switchScreen(1)"
+          class="screen-tab whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer bg-surface text-navy border-hairline hover:border-navy"
+          role="tab"
+          aria-selected="false"
+        >
+          2. Catat Pengeluaran
+        </button>
+        <button
+          type="button"
+          onclick="switchScreen(2)"
+          class="screen-tab whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer bg-surface text-navy border-hairline hover:border-navy"
+          role="tab"
+          aria-selected="false"
+        >
+          3. Kantong Target
+        </button>
+        <button
+          type="button"
+          onclick="switchScreen(3)"
+          class="screen-tab whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer bg-surface text-navy border-hairline hover:border-navy"
+          role="tab"
+          aria-selected="false"
+        >
+          4. Detail Kantong
+        </button>
+        <button
+          type="button"
+          onclick="switchScreen(4)"
+          class="screen-tab whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer bg-surface text-navy border-hairline hover:border-navy"
+          role="tab"
+          aria-selected="false"
+        >
+          5. Ringkasan Bulanan
+        </button>
+      </div>
+
+      <!-- Showcase Container: Mockup HP (Kiri) + UX Decision (Kanan) -->
+      <div class="bg-surface border border-hairline rounded-2xl p-6 md:p-10">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+
+          <!-- Kolom Kiri: Mobile Mockup Frame -->
+          <div class="md:col-span-5 flex justify-center">
+            <div class="w-[312px] h-[664px] rounded-[36px] border-[8px] border-navy bg-canvas overflow-hidden relative flex flex-col">
+
+              <!-- Status Bar Tipis -->
+              <div class="h-7 px-5 flex items-center justify-between text-[10px] font-bold text-navy bg-canvas shrink-0 z-10">
+                <span>09:41</span>
+                <div class="w-16 h-4 rounded-full bg-navy"></div>
+                <span>5G</span>
+              </div>
+
+              <!-- LAYAR 1: BERANDA -->
+              <div id="screen-0" class="screen-pane active flex-1 flex-col justify-between overflow-hidden">
+                <div class="px-4 pt-2 pb-2 space-y-3.5 overflow-hidden">
+                  <!-- Top Header -->
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <p class="text-[9px] font-semibold tracking-wider text-muted uppercase">31 DES 2026</p>
+                      <h4 class="text-base font-extrabold tracking-tight text-navy leading-tight">Selamat pagi, Dera</h4>
+                    </div>
+                    <button type="button" aria-label="Notifikasi" class="p-1 text-navy">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Hero Card Navy -->
+                  <div class="bg-navy text-canvas rounded-2xl p-4 space-y-2.5">
+                    <p class="text-[9px] font-bold uppercase tracking-[0.12em] text-cobalt-soft">
+                      AMAN DIPAKAI HARI INI
+                    </p>
+                    <p class="text-[30px] font-extrabold tracking-[-0.03em] leading-none tabular-nums">
+                      Rp 35.000
+                    </p>
+                    <p class="text-[10px]" style="color: #8B8FAD;">
+                      Sisa bulan ini Rp 420.000 &bull; 12 hari lagi
+                    </p>
+                    <div class="h-1.5 w-full rounded-full overflow-hidden" style="background-color: #3D4169;">
+                      <div class="h-full w-[65%] rounded-full" style="background-color: #EEEBDA;"></div>
+                    </div>
+                  </div>
+
+                  <!-- 2 Quick Action Buttons -->
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="h-9 rounded-xl border border-navy flex items-center justify-center gap-1.5 text-[11px] font-bold text-navy bg-surface">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z" />
+                        <circle cx="12" cy="13" r="3" />
+                      </svg>
+                      Scan Struk
+                    </div>
+                    <button
+                      type="button"
+                      onclick="switchScreen(1)"
+                      class="h-9 rounded-xl bg-navy flex items-center justify-center text-[11px] font-bold text-canvas cursor-pointer"
+                    >
+                      + Catat Cepat
+                    </button>
+                  </div>
+
+                  <!-- Kantong Target (2-column grid) -->
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-navy">Kantong Target</span>
+                      <button type="button" onclick="switchScreen(2)" class="text-[10px] font-semibold text-navy underline cursor-pointer">
+                        Lihat semua
+                      </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onclick="switchScreen(3)"
+                        class="text-left bg-surface border border-hairline rounded-xl p-2.5 space-y-1.5 cursor-pointer"
+                      >
+                        <div class="flex items-center justify-between">
+                          <span class="text-[11px] font-bold text-navy truncate">Upgrade HP</span>
+                          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-cobalt-light text-navy">34%</span>
+                        </div>
+                        <p class="text-[9px] text-muted tabular-nums">Rp 1.2jt / 3.5jt</p>
+                        <div class="h-1 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                          <div class="h-full w-[34%] rounded-full bg-navy"></div>
+                        </div>
+                      </button>
+                      <div class="bg-surface border border-hairline rounded-xl p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[11px] font-bold text-navy truncate">Dana Darurat</span>
+                          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-cobalt-light text-navy">40%</span>
+                        </div>
+                        <p class="text-[9px] text-muted tabular-nums">Rp 800rb / 2jt</p>
+                        <div class="h-1 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                          <div class="h-full w-[40%] rounded-full bg-navy"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Hari Ini -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between pb-1">
+                      <span class="text-xs font-bold text-navy">Hari Ini</span>
+                      <span class="text-[11px] font-bold text-muted tabular-nums">-Rp 28.000</span>
+                    </div>
+                    <div class="divide-y divide-hairline border-t border-hairline">
+                      <div class="py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16M6 11v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7M9 4v3m3-3v3m3-3v3" />
+                          </svg>
+                          <div>
+                            <p class="text-[11px] font-semibold text-navy leading-tight">Mie Gacoan</p>
+                            <p class="text-[9px] text-muted">12:30 &bull; QRIS</p>
+                          </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-navy tabular-nums">-Rp 18.000</span>
+                      </div>
+                      <div class="py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a3 3 0 0 1 0 6h-1M5 8h13v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z" />
+                          </svg>
+                          <div>
+                            <p class="text-[11px] font-semibold text-navy leading-tight">Rose Milk Tea</p>
+                            <p class="text-[9px] text-muted">10:00 &bull; QRIS</p>
+                          </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-navy tabular-nums">-Rp 8.000</span>
+                      </div>
+                      <div class="py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 16V8h3a2 2 0 1 1 0 4h-3" />
+                          </svg>
+                          <div>
+                            <p class="text-[11px] font-semibold text-navy leading-tight">Parkir Kampus</p>
+                            <p class="text-[9px] text-muted">08:15 &bull; Tunai</p>
+                          </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-navy tabular-nums">-Rp 2.000</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Nav -->
+                <div class="h-14 bg-surface border-t border-hairline px-4 flex items-center justify-between shrink-0 relative">
+                  <button type="button" onclick="switchScreen(0)" class="flex flex-col items-center gap-0.5 text-navy">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+                    <span class="text-[9px] font-bold">Beranda</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(2)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+                    <span class="text-[9px] font-medium">Kantong</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(1)" aria-label="Tambah" class="-mt-6 w-10 h-10 rounded-full bg-navy text-canvas flex items-center justify-center text-xl font-bold border-4 border-canvas cursor-pointer">
+                    +
+                  </button>
+                  <button type="button" onclick="switchScreen(4)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6h6zm6 0V9a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v10h6zm6 0V5a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v14h6z"/></svg>
+                    <span class="text-[9px] font-medium">Insight</span>
+                  </button>
+                  <div class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                    <span class="text-[9px] font-medium">Profil</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LAYAR 2: CATAT PENGELUARAN (BOTTOM SHEET) -->
+              <div id="screen-1" class="screen-pane flex-1 flex-col justify-end relative bg-canvas overflow-hidden">
+                <!-- Dimmed Background Hint -->
+                <div class="absolute inset-0 bg-canvas p-4 opacity-50 pointer-events-none">
+                  <p class="text-[9px] font-semibold text-muted">31 DES 2026</p>
+                  <p class="text-base font-extrabold text-navy mb-3">Selamat pagi, Dera</p>
+                  <div class="bg-navy text-canvas rounded-2xl p-4">
+                    <p class="text-[9px] font-bold" style="color: #8B8FAD;">AMAN DIPAKAI HARI INI</p>
+                    <p class="text-2xl font-extrabold tabular-nums">Rp 35.000</p>
+                  </div>
+                </div>
+                <div class="absolute inset-0" style="background-color: rgba(40,43,74,0.45);"></div>
+
+                <!-- Bottom Sheet Modal -->
+                <div class="relative z-10 bg-surface rounded-t-3xl px-4 pt-2.5 pb-5 space-y-3 border-t border-hairline">
+                  <div class="w-10 h-1 rounded-full bg-hairline mx-auto"></div>
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-bold text-navy">Catat Pengeluaran</h4>
+                    <button type="button" onclick="switchScreen(0)" aria-label="Tutup" class="text-navy text-base font-bold leading-none cursor-pointer">&times;</button>
+                  </div>
+
+                  <!-- Segmented Toggle -->
+                  <div class="grid grid-cols-2 p-1 rounded-xl bg-canvas border border-hairline text-[11px] font-bold">
+                    <div class="py-1.5 text-center rounded-lg bg-navy text-canvas">Pengeluaran</div>
+                    <div class="py-1.5 text-center rounded-lg text-muted">Pemasukan</div>
+                  </div>
+
+                  <!-- Nominal Besar -->
+                  <div class="py-2 text-center border-b border-hairline">
+                    <p class="text-[10px] font-semibold text-muted mb-0.5">Nominal</p>
+                    <p class="text-[28px] font-extrabold tracking-[-0.03em] tabular-nums text-navy">Rp 25.000</p>
+                  </div>
+
+                  <!-- Grid 4x2 Chip Kategori -->
+                  <div class="grid grid-cols-4 gap-1.5 text-[10px] font-semibold">
+                    <div class="py-2 text-center rounded-lg border border-hairline text-navy bg-canvas">Makan</div>
+                    <div class="py-2 text-center rounded-lg border-[1.5px] border-navy bg-cobalt-light text-navy font-bold">Jajan</div>
+                    <div class="py-2 text-center rounded-lg border border-hairline text-navy bg-canvas">Transport</div>
+                    <div class="py-2 text-center rounded-lg border border-hairline text-navy bg-canvas">Kuliah</div>
+                    <div class="py-2 text-center rounded-lg border border-hairline text-navy bg-canvas">Belanja</div>
+                    <div class="py-2 text-center rounded-lg border border-hairline text-navy bg-canvas">Hiburan</div>
+                    <div class="py-2 text-center rounded-lg border border-hairline text-navy bg-canvas">Tagihan</div>
+                    <div class="py-2 text-center rounded-lg border border-hairline text-navy bg-canvas">Lainnya</div>
+                  </div>
+
+                  <!-- Input Catatan & Metode -->
+                  <div class="space-y-2">
+                    <div class="h-9 px-3 rounded-xl border border-hairline bg-canvas flex items-center text-[10px] text-muted">
+                      Mis. Mie Gacoan level 2...
+                    </div>
+                    <div class="h-9 px-3 rounded-xl border border-hairline bg-canvas flex items-center justify-between text-[10px] font-semibold text-navy">
+                      <span>Metode: QRIS</span>
+                      <span class="text-muted">▾</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="switchScreen(0)"
+                    class="w-full h-10 rounded-xl bg-navy text-canvas text-xs font-bold cursor-pointer"
+                  >
+                    Simpan Transaksi
+                  </button>
+                  <p class="text-center text-[10px] font-medium text-muted flex items-center justify-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                    Foto struk aja, biar sistem yang baca
+                  </p>
+                </div>
+              </div>
+
+              <!-- LAYAR 3: KANTONG TARGET -->
+              <div id="screen-2" class="screen-pane flex-1 flex-col justify-between overflow-hidden">
+                <div class="px-4 pt-2 pb-3 space-y-3.5 overflow-hidden">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-lg font-extrabold tracking-tight text-navy">Kantong Target</h4>
+                    <span class="px-2.5 py-1 rounded-lg bg-navy text-canvas text-[10px] font-bold">+ Baru</span>
+                  </div>
+
+                  <!-- Summary Block Navy -->
+                  <div class="bg-navy text-canvas rounded-2xl p-4 space-y-1">
+                    <p class="text-[9px] font-bold uppercase tracking-[0.12em]" style="color: #8B8FAD;">
+                      TOTAL TABUNGAN DI KANTONG
+                    </p>
+                    <p class="text-[28px] font-extrabold tracking-[-0.03em] tabular-nums leading-tight">
+                      Rp 2.300.000
+                    </p>
+                  </div>
+
+                  <!-- 3 Kartu Target -->
+                  <div class="space-y-2.5">
+                    <button
+                      type="button"
+                      onclick="switchScreen(3)"
+                      class="w-full text-left bg-surface border border-hairline rounded-2xl p-3.5 space-y-2 cursor-pointer"
+                    >
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-navy">Upgrade HP</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cobalt-light text-navy">34%</span>
+                      </div>
+                      <div class="h-1.5 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                        <div class="h-full w-[34%] rounded-full bg-navy"></div>
+                      </div>
+                      <div class="flex items-center justify-between text-[10px] tabular-nums">
+                        <span class="font-semibold text-navy">Rp 1.200.000</span>
+                        <span class="text-muted">/ Rp 3.500.000</span>
+                      </div>
+                      <p class="text-[9px] text-muted">Estimasi tercapai: Agustus 2027</p>
+                    </button>
+
+                    <div class="bg-surface border border-hairline rounded-2xl p-3.5 space-y-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-navy">Dana Darurat</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cobalt-light text-navy">40%</span>
+                      </div>
+                      <div class="h-1.5 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                        <div class="h-full w-[40%] rounded-full bg-navy"></div>
+                      </div>
+                      <div class="flex items-center justify-between text-[10px] tabular-nums">
+                        <span class="font-semibold text-navy">Rp 800.000</span>
+                        <span class="text-muted">/ Rp 2.000.000</span>
+                      </div>
+                      <p class="text-[9px] text-muted">Estimasi tercapai: Oktober 2027</p>
+                    </div>
+
+                    <div class="bg-surface border border-hairline rounded-2xl p-3.5 space-y-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-navy">Dana Kepanitiaan</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cobalt-light text-navy">60%</span>
+                      </div>
+                      <div class="h-1.5 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                        <div class="h-full w-[60%] rounded-full bg-navy"></div>
+                      </div>
+                      <div class="flex items-center justify-between text-[10px] tabular-nums">
+                        <span class="font-semibold text-navy">Rp 300.000</span>
+                        <span class="text-muted">/ Rp 500.000</span>
+                      </div>
+                      <p class="text-[9px] text-muted">Estimasi tercapai: Maret 2027</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Nav (Kantong Aktif) -->
+                <div class="h-14 bg-surface border-t border-hairline px-4 flex items-center justify-between shrink-0">
+                  <button type="button" onclick="switchScreen(0)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+                    <span class="text-[9px] font-medium">Beranda</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(2)" class="flex flex-col items-center gap-0.5 text-navy">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+                    <span class="text-[9px] font-bold">Kantong</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(1)" aria-label="Tambah" class="-mt-6 w-10 h-10 rounded-full bg-navy text-canvas flex items-center justify-center text-xl font-bold border-4 border-canvas cursor-pointer">
+                    +
+                  </button>
+                  <button type="button" onclick="switchScreen(4)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6h6zm6 0V9a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v10h6zm6 0V5a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v14h6z"/></svg>
+                    <span class="text-[9px] font-medium">Insight</span>
+                  </button>
+                  <div class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                    <span class="text-[9px] font-medium">Profil</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LAYAR 4: DETAIL KANTONG -->
+              <div id="screen-3" class="screen-pane flex-1 flex-col justify-between overflow-hidden">
+                <div class="px-4 pt-2 pb-3 space-y-4 overflow-hidden">
+                  <!-- Top Bar -->
+                  <div class="flex items-center justify-between">
+                    <button type="button" onclick="switchScreen(2)" class="text-navy font-bold text-sm cursor-pointer">←</button>
+                    <h4 class="text-sm font-bold text-navy">Upgrade HP</h4>
+                    <span class="text-navy font-bold text-sm">⋮</span>
+                  </div>
+
+                  <!-- Circular Progress Ring SVG (34%) -->
+                  <div class="flex flex-col items-center gap-2 pt-1">
+                    <div class="relative w-32 h-32">
+                      <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="#D8D4BE" stroke-width="10" />
+                        <circle
+                          cx="60" cy="60" r="50" fill="none"
+                          stroke="#282B4A" stroke-width="10"
+                          stroke-linecap="round"
+                          stroke-dasharray="314.16"
+                          stroke-dashoffset="207.35"
+                        />
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-2xl font-extrabold text-navy tabular-nums">34%</span>
+                      </div>
+                    </div>
+                    <p class="text-xs font-bold text-navy tabular-nums">
+                      Rp 1.200.000 <span class="text-muted font-normal">/ Rp 3.500.000</span>
+                    </p>
+                  </div>
+
+                  <!-- Simulasi Banner -->
+                  <div class="bg-cobalt-light border border-hairline rounded-xl p-3 text-[11px] text-navy leading-relaxed">
+                    Cukup sisihin <strong class="text-navy">Rp 15.000/hari</strong>, targetmu tercapai <strong>Agustus 2027</strong>.
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="h-9 rounded-xl bg-navy text-canvas text-[11px] font-bold flex items-center justify-center">
+                      Setor Dana
+                    </div>
+                    <div class="h-9 rounded-xl border border-navy text-navy text-[11px] font-bold flex items-center justify-center bg-surface">
+                      Tarik Dana
+                    </div>
+                  </div>
+
+                  <!-- Riwayat Setoran -->
+                  <div class="space-y-1.5">
+                    <p class="text-xs font-bold text-navy">Riwayat Setoran</p>
+                    <div class="divide-y divide-hairline border-t border-hairline text-[11px]">
+                      <div class="py-2.5 flex items-center justify-between">
+                        <span class="text-muted">28 Des 2026</span>
+                        <span class="font-bold text-navy tabular-nums">+Rp 100.000</span>
+                      </div>
+                      <div class="py-2.5 flex items-center justify-between">
+                        <span class="text-muted">15 Des 2026</span>
+                        <span class="font-bold text-navy tabular-nums">+Rp 150.000</span>
+                      </div>
+                      <div class="py-2.5 flex items-center justify-between">
+                        <span class="text-muted">01 Des 2026</span>
+                        <span class="font-bold text-navy tabular-nums">+Rp 200.000</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Nav -->
+                <div class="h-14 bg-surface border-t border-hairline px-4 flex items-center justify-between shrink-0">
+                  <button type="button" onclick="switchScreen(0)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+                    <span class="text-[9px] font-medium">Beranda</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(2)" class="flex flex-col items-center gap-0.5 text-navy">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+                    <span class="text-[9px] font-bold">Kantong</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(1)" aria-label="Tambah" class="-mt-6 w-10 h-10 rounded-full bg-navy text-canvas flex items-center justify-center text-xl font-bold border-4 border-canvas cursor-pointer">
+                    +
+                  </button>
+                  <button type="button" onclick="switchScreen(4)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6h6zm6 0V9a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v10h6zm6 0V5a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v14h6z"/></svg>
+                    <span class="text-[9px] font-medium">Insight</span>
+                  </button>
+                  <div class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                    <span class="text-[9px] font-medium">Profil</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LAYAR 5: RINGKASAN BULANAN -->
+              <div id="screen-4" class="screen-pane flex-1 flex-col justify-between overflow-hidden">
+                <div class="px-4 pt-2 pb-3 space-y-4 overflow-hidden">
+                  <!-- Header + Month Switcher -->
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-lg font-extrabold tracking-tight text-navy">Ringkasan</h4>
+                    <div class="px-2.5 py-1 rounded-full bg-surface border border-hairline text-[10px] font-semibold text-navy">
+                      &lt; Des 2026 &gt;
+                    </div>
+                  </div>
+
+                  <!-- 2 Kartu Pemasukan & Pengeluaran -->
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-surface border border-hairline rounded-2xl p-3.5 space-y-1">
+                      <p class="text-[10px] font-medium text-muted">Pemasukan</p>
+                      <p class="text-sm font-extrabold text-navy tabular-nums">Rp 1.500.000</p>
+                    </div>
+                    <div class="bg-surface border border-hairline rounded-2xl p-3.5 space-y-1">
+                      <p class="text-[10px] font-medium text-muted">Pengeluaran</p>
+                      <p class="text-sm font-extrabold text-orange-600 tabular-nums">Rp 1.080.000</p>
+                    </div>
+                  </div>
+
+                  <!-- Insight Banner Navy -->
+                  <div class="bg-navy text-canvas rounded-2xl p-4 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 mt-0.5" style="color: #8B8FAD;" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z" />
+                    </svg>
+                    <p class="text-[11px] leading-relaxed">
+                      Keren! Pengeluaran makanmu <strong style="color: #C8C5B2;">18% lebih hemat</strong> dari bulan lalu.
+                    </p>
+                  </div>
+
+                  <!-- Horizontal Bar Chart Top 3 Kategori -->
+                  <div class="bg-surface border border-hairline rounded-2xl p-4 space-y-3.5">
+                    <p class="text-xs font-bold text-navy">Top 3 Kategori</p>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="font-semibold text-navy">Makan &amp; Jajan</span>
+                        <span class="text-muted tabular-nums">Rp 520.000 &bull; 48%</span>
+                      </div>
+                      <div class="h-2 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                        <div class="h-full w-[48%] rounded-full bg-navy"></div>
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="font-semibold text-navy">Transport</span>
+                        <span class="text-muted tabular-nums">Rp 260.000 &bull; 24%</span>
+                      </div>
+                      <div class="h-2 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                        <div class="h-full w-[24%] rounded-full bg-muted"></div>
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="font-semibold text-navy">Kuliah &amp; Print</span>
+                        <span class="text-muted tabular-nums">Rp 150.000 &bull; 14%</span>
+                      </div>
+                      <div class="h-2 w-full rounded-full overflow-hidden" style="background-color: #D8D4BE;">
+                        <div class="h-full w-[14%] rounded-full bg-cobalt-soft"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Nav (Insight Aktif) -->
+                <div class="h-14 bg-surface border-t border-hairline px-4 flex items-center justify-between shrink-0">
+                  <button type="button" onclick="switchScreen(0)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+                    <span class="text-[9px] font-medium">Beranda</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(2)" class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+                    <span class="text-[9px] font-medium">Kantong</span>
+                  </button>
+                  <button type="button" onclick="switchScreen(1)" aria-label="Tambah" class="-mt-6 w-10 h-10 rounded-full bg-navy text-canvas flex items-center justify-center text-xl font-bold border-4 border-canvas cursor-pointer">
+                    +
+                  </button>
+                  <button type="button" onclick="switchScreen(4)" class="flex flex-col items-center gap-0.5 text-navy">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6h6zm6 0V9a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v10h6zm6 0V5a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v14h6z"/></svg>
+                    <span class="text-[9px] font-bold">Insight</span>
+                  </button>
+                  <div class="flex flex-col items-center gap-0.5 text-muted">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                    <span class="text-[9px] font-medium">Profil</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Deskripsi & UX Decision Dinamis -->
+          <div class="md:col-span-7 space-y-6">
+            <div class="space-y-2">
+              <span id="meta-badge" class="inline-block text-[11px] font-bold uppercase tracking-widest text-muted">
+                Layar 01 / 05
+              </span>
+              <h3 id="meta-title" class="text-2xl md:text-3xl font-extrabold tracking-tight text-navy">
+                Beranda (Dashboard)
+              </h3>
+              <p id="meta-desc" class="text-sm md:text-base text-muted leading-relaxed">
+                Begitu aplikasi dibuka, mahasiswa langsung mengetahui sisa uang yang aman dipakai hari ini tanpa perlu membaca laporan panjang.
+              </p>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-hairline">
+              <p class="text-xs font-bold uppercase tracking-wider text-navy">UX Decisions</p>
+              <ul id="meta-points" class="space-y-2.5 text-sm text-muted leading-relaxed">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy shrink-0"></span>
+                  <span><strong class="text-navy">Single Hero Metric (#282B4A):</strong> Menampilkan satu angka besar "Aman dipakai hari ini" alih-alih grafik kategori yang kompleks, agar pengguna langsung mendapat jawaban dalam &lt; 3 detik tanpa <em>cognitive load</em> tinggi.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy shrink-0"></span>
+                  <span><strong class="text-navy">Progressive Disclosure pada Riwayat:</strong> Daftar transaksi diletakkan langsung di atas canvas dengan 1px hairline border tanpa <em>card overload</em>, menjaga kepadatan informasi tetap rendah agar layar lapang dan mudah dipindai.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy shrink-0"></span>
+                  <span><strong class="text-navy">Prioritas Kantong Target di Above the Fold:</strong> Grid 2 kolom Kantong Target ditempatkan sejajar di bawah tombol aksi utama agar tujuan tabungan jangka panjang selalu terlihat setiap kali aplikasi dibuka.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-4">
+              <p class="text-xs text-muted">
+                Tip: Anda juga dapat mengklik tombol <strong class="text-navy">+ Catat Cepat</strong>, <strong class="text-navy">Kantong Target</strong>, atau <strong class="text-navy">tab navigasi bawah</strong> langsung di dalam mockup HP.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Section Refleksi & Rencana Selanjutnya -->
+    <section class="space-y-6 border-t border-hairline pt-12">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-muted">05 &mdash; Evaluasi</p>
+        <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-navy">Refleksi &amp; Rencana Selanjutnya</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-surface border border-hairline rounded-2xl p-6 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-muted">Iterasi 01</p>
+          <h3 class="text-base font-bold text-navy">Usability Testing ke Teman Kampus</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Menguji prototipe ke 3–5 mahasiswa untuk memvalidasi apakah alur <em>Catat Cepat</em> benar-benar terasa lebih ringan dan mudah dipahami dibanding aplikasi pencatat keuangan yang biasa mereka gunakan.
+          </p>
+        </div>
+
+        <div class="bg-surface border border-hairline rounded-2xl p-6 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-muted">Iterasi 02</p>
+          <h3 class="text-base font-bold text-navy">Otomasi Notifikasi QRIS &amp; Struk</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            Merancang alur izin <em>read-only</em> notifikasi pembayaran e-wallet/QRIS dan pratinjau hasil <em>Scan Struk</em> OCR agar pencatatan pengeluaran menjadi semakin minim friksi.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tabel Skenario Usability Testing -->
+      <div class="space-y-3 pt-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-navy">Skenario Usability Testing &mdash; 5 Mahasiswa Pengguna Aktif QRIS</p>
+        <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+          <table style="width: 100%; border-collapse: collapse; min-width: 600px;" class="text-sm">
+            <thead>
+              <tr style="background-color: #282B4A; color: #EEEBDA;">
+                <th style="padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;">Task</th>
+                <th style="padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;">Tugas yang Diberikan</th>
+                <th style="padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;">Indikator Keberhasilan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="background-color: #F7F5E8; border-bottom: 1px solid #D8D4BE;">
+                <td style="padding: 12px 14px; vertical-align: top;">
+                  <span style="display: inline-block; background-color: #ECEAF3; border: 1px solid #D8D4BE; color: #282B4A; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">Task 1</span>
+                  <p style="margin-top: 4px; font-size: 12px; font-weight: 700; color: #282B4A; white-space: nowrap;">Catat Cepat</p>
+                </td>
+                <td style="padding: 12px 14px; vertical-align: top; color: #4F5375; line-height: 1.6; font-size: 13px;">
+                  &ldquo;Kamu baru beli makan siang Rp&thinsp;18.000 pakai QRIS. Catat transaksi itu sekarang.&rdquo;
+                </td>
+                <td style="padding: 12px 14px; vertical-align: top; color: #4F5375; line-height: 1.6; font-size: 13px;">
+                  Selesai kurang dari 10 detik tanpa salah menekan navigasi.
+                </td>
+              </tr>
+              <tr style="background-color: #EEEBDA; border-bottom: 1px solid #D8D4BE;">
+                <td style="padding: 12px 14px; vertical-align: top;">
+                  <span style="display: inline-block; background-color: #ECEAF3; border: 1px solid #D8D4BE; color: #282B4A; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">Task 2</span>
+                  <p style="margin-top: 4px; font-size: 12px; font-weight: 700; color: #282B4A; white-space: nowrap;">Cek Budget</p>
+                </td>
+                <td style="padding: 12px 14px; vertical-align: top; color: #4F5375; line-height: 1.6; font-size: 13px;">
+                  &ldquo;Dari layar Beranda, berapa batas aman jajanmu untuk hari ini?&rdquo;
+                </td>
+                <td style="padding: 12px 14px; vertical-align: top; color: #4F5375; line-height: 1.6; font-size: 13px;">
+                  Terjawab dalam kurang dari 3 detik tanpa menggulir layar.
+                </td>
+              </tr>
+              <tr style="background-color: #F7F5E8;">
+                <td style="padding: 12px 14px; vertical-align: top;">
+                  <span style="display: inline-block; background-color: #ECEAF3; border: 1px solid #D8D4BE; color: #282B4A; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">Task 3</span>
+                  <p style="margin-top: 4px; font-size: 12px; font-weight: 700; color: #282B4A; white-space: nowrap;">Sinking Fund</p>
+                </td>
+                <td style="padding: 12px 14px; vertical-align: top; color: #4F5375; line-height: 1.6; font-size: 13px;">
+                  &ldquo;Cek nominal harian agar target Upgrade HP tercapai tepat waktu.&rdquo;
+                </td>
+                <td style="padding: 12px 14px; vertical-align: top; color: #4F5375; line-height: 1.6; font-size: 13px;">
+                  Menemukan simulasi harian di Detail Kantong pada percobaan pertama.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Footer Sederhana -->
+    <footer class="border-t border-hairline pt-8 pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <p>
+        &copy; 2026 <strong class="text-navy">Khalishah Azzahra Dellanggra (Dera)</strong> &mdash; Studi Kasus UI/UX Sakuin.
+      </p>
+      <a
+        href="https://www.figma.com/design/vtraX6L8HNGeEiy9KTy8IL/Sakuin-%E2%80%94-Mobile-Finance-App?node-id=0-1&t=U7k9PIlGXUTG8um0-1"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface border border-hairline font-semibold text-navy hover:border-navy hover:text-navy transition"
+      >
+        Buka File Figma Sakuin →
+      </a>
+    </footer>
+
+  </main>
+
+  <script>
+    // Data deskripsi & UX decision untuk setiap layar Sakuin
+    const screenMeta = [
+      {
+        badge: 'Layar 01 / 05',
+        title: 'Beranda (Dashboard)',
+        desc: 'Begitu aplikasi dibuka, mahasiswa langsung mengetahui sisa uang yang aman dipakai hari ini tanpa perlu membaca laporan panjang.',
+        points: [
+          '<strong>Single Hero Metric (#282B4A):</strong> Menampilkan satu angka besar \u201cAman dipakai hari ini\u201d alih-alih grafik kategori yang kompleks, agar pengguna langsung mendapat jawaban dalam &lt; 3 detik tanpa <em>cognitive load</em> tinggi.',
+          '<strong>Progressive Disclosure pada Riwayat:</strong> Daftar transaksi diletakkan langsung di atas canvas dengan 1px hairline border tanpa <em>card overload</em>, menjaga kepadatan informasi tetap rendah agar layar lapang dan mudah dipindai.',
+          '<strong>Prioritas Kantong Target di Above the Fold:</strong> Grid 2 kolom Kantong Target ditempatkan sejajar di bawah tombol aksi utama agar tujuan tabungan jangka panjang selalu terlihat setiap kali aplikasi dibuka.',
+        ],
+      },
+      {
+        badge: 'Layar 02 / 05',
+        title: 'Catat Pengeluaran (Quick Log)',
+        desc: 'Tampilan modal ringkas yang muncul dari bawah layar agar pengguna dapat mencatat transaksi QRIS hanya dalam 2\u20133 detik.',
+        points: [
+          '<strong>Bottom Sheet, Bukan Halaman Baru:</strong> Mempertahankan konteks sisa budget harian di latar belakang agar pengguna tetap sadar akan batas pengeluarannya saat memasukkan nominal.',
+          '<strong>Desain Ramah Ibu Jari (Thumb Zone):</strong> Tombol nominal, chip kategori satu-ketuk, dan CTA Simpan Transaksi dipusatkan di area bawah layar agar pencatatan QRIS selesai satu tangan dalam 2\u20133 detik.',
+          '<strong>Minimasi Friksi Input:</strong> Kolom deskripsi dibuat opsional (placeholder saja) karena mahasiswa hanya butuh mencatat nominal dan kategori\u2014bukan mengisi jurnal akuntansi lengkap.',
+        ],
+      },
+      {
+        badge: 'Layar 03 / 05',
+        title: 'Kantong Target (Sinking Fund)',
+        desc: 'Memisahkan tabungan ke dalam pos-pos tujuan spesifik agar dana darurat dan target barang tidak tercampur dengan uang jajan.',
+        points: [
+          '<strong>Mental Accounting Visual:</strong> Memisahkan total tabungan (Rp 2.300.000) ke dalam kantong spesifik (Upgrade HP, Dana Darurat, Dana Kepanitiaan) agar uang tabungan tidak terasa sebagai satu saldo bebas yang mudah terpakai.',
+          '<strong>Progress Bar Kontekstual:</strong> Menampilkan persentase dan rasio nominal sejajar dengan <em>tabular-nums</em> agar pengguna bisa langsung membandingkan progres antar target dalam sekali lihat.',
+          '<strong>Estimasi Tanggal Tercapai:</strong> Memberikan <em>feedback loop</em> berupa bulan target (mis. Agustus 2027) untuk mengubah aktivitas menabung dari kewajiban abstrak menjadi rencana yang terukur.',
+        ],
+      },
+      {
+        badge: 'Layar 04 / 05',
+        title: 'Detail Kantong & Simulasi Setor',
+        desc: 'Halaman fokus untuk satu target tabungan yang menampilkan progres melingkar, simulasi harian, dan riwayat setoran.',
+        points: [
+          '<strong>Micro-Goal Harian (Framing Effect):</strong> Mengubah sisa target jutaan rupiah menjadi angka ringan (\u201cCukup sisihin Rp 15.000/hari\u201d) untuk menurunkan hambatan psikologis dan mencegah penundaan menabung.',
+          '<strong>Aksi Setor/Tarik yang Seimbang:</strong> Tombol Setor Dana dibuat menonjol (<em>primary</em>), sementara Tarik Dana diberi bobot sekunder agar pengguna tidak terdorong menarik tabungan secara impulsif.',
+          '<strong>Transparansi Riwayat Setoran:</strong> Menampilkan daftar tanggal dan nominal setoran terbaru di bagian bawah untuk memperkuat rasa konsistensi (<em>positive reinforcement</em>).',
+        ],
+      },
+      {
+        badge: 'Layar 05 / 05',
+        title: 'Ringkasan Bulanan (Insight)',
+        desc: 'Mengubah data transaksi bulanan menjadi umpan balik singkat yang mudah dipahami oleh mahasiswa non-akuntansi.',
+        points: [
+          '<strong>Positive Framing, Bukan Menyalahkan:</strong> Menampilkan insight berupa apresiasi (\u201cPengeluaran makanmu 18% lebih hemat dari bulan lalu\u201d) daripada sekadar peringatan merah, agar pengguna tetap termotivasi membuka laporan bulanan.',
+          '<strong>Aturan Top 3 Kategori:</strong> Membatasi visualisasi hanya pada 3 pos pengeluaran terbesar (Makan &amp; Jajan, Transport, Kuliah &amp; Print) supaya pengguna fokus pada kategori yang paling berdampak tanpa tenggelam dalam data receh.',
+          '<strong>Navigasi Bulan yang Ringkas:</strong> Kontrol &lt; Des 2026 &gt; ditempatkan di bagian atas untuk memudahkan perbandingan performa antar bulan tanpa memenuhi layar dengan filter rumit.',
+        ],
+      },
+    ];
+
+    /**
+     * Berpindah antar 5 layar mockup Sakuin
+     */
+    function switchScreen(index) {
+      const panes = document.querySelectorAll('.screen-pane');
+      const tabs  = document.querySelectorAll('.screen-tab');
+
+      panes.forEach((pane, i) => {
+        pane.classList.toggle('active', i === index);
+      });
+
+      tabs.forEach((tab, i) => {
+        const isActive = i === index;
+        tab.setAttribute('aria-selected', String(isActive));
+        if (isActive) {
+          tab.className = 'screen-tab whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer bg-navy text-canvas border-navy';
+        } else {
+          tab.className = 'screen-tab whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition cursor-pointer bg-surface text-navy border-hairline hover:border-navy';
+        }
+      });
+
+      const meta = screenMeta[index];
+      document.getElementById('meta-badge').textContent  = meta.badge;
+      document.getElementById('meta-title').textContent  = meta.title;
+      document.getElementById('meta-desc').textContent   = meta.desc;
+
+      const pointsEl = document.getElementById('meta-points');
+      pointsEl.innerHTML = meta.points
+        .map(
+          (pt) => `
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-navy shrink-0"></span>
+            <span>${pt}</span>
+          </li>`
+        )
+        .join('');
+    }
+
+    /**
+     * Menyalin kode hex ke clipboard
+     */
+    let toastTimer = null;
+    function copyHex(hex) {
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = hex;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        const toast     = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        toastText.textContent = `Kode warna ${hex} berhasil disalin!`;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2000);
+      } catch (err) {
+        console.error('Gagal menyalin kode warna:', err);
+      }
+    }
+  </script>
+</body>
+</html>
